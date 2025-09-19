@@ -1105,7 +1105,6 @@ class _TakePicVideoState extends State<TakePicVideo>
       }
       // await Helper.startBackgroundService();
     } catch (e, s) {
-      
       FirebaseCrashlytics.instance
           .recordError(e, s, reason: 'Error in video general process');
     }
@@ -1561,7 +1560,7 @@ class CameraPage extends StatefulWidget {
   State<CameraPage> createState() => _CameraPageState();
 }
 
-class _CameraPageState extends State<CameraPage> {
+class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   static const int _totalTime = 0; // Total time in seconds (2 minutes)
   int _remainingTime = _totalTime;
   Timer? _timer;
@@ -1571,9 +1570,12 @@ class _CameraPageState extends State<CameraPage> {
   bool _flashActive = false;
   late CameraController _cameraController;
 
+  //
+
   @override
   void initState() {
     // Navigator.pop(context);
+    WidgetsBinding.instance.addObserver(this);
     _initCamera();
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
@@ -1602,12 +1604,32 @@ class _CameraPageState extends State<CameraPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     if (mounted) {
       BackButtonInterceptor.removeByName('camera');
       _cameraController.dispose();
       _timer?.cancel();
     }
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // App is in the foreground and active
+      Logger().w('App is resumed (active)');
+      _cameraController.resumeVideoRecording();
+      startTimer();
+    } else if (state == AppLifecycleState.paused) {
+      // App is in the background
+      if(_timer != null  && !_timer!.isActive){
+
+      _cameraController.pauseVideoRecording();
+      _timer?.cancel();
+
+      }
+      Logger().w('App is paused (inactive)');
+    }
   }
 
   _initCamera() async {

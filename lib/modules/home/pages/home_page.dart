@@ -2,13 +2,18 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:flutter_storage_info/flutter_storage_info.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:logger/logger.dart';
 import 'package:sweaden_old_new_version/envs/app_config.dart';
+import 'package:sweaden_old_new_version/envs/generic/app_theme_config.dart';
 import 'package:sweaden_old_new_version/modules/home/models/location_response.dart';
 import 'package:sweaden_old_new_version/modules/home/service/user_location_service.dart';
 import 'package:sweaden_old_new_version/modules/home/widgets/home_widgets.dart';
+import 'package:sweaden_old_new_version/modules/home/widgets/low_storage_widget.dart';
 import 'package:sweaden_old_new_version/modules/new_request/pages/new_request.dart';
 import 'package:sweaden_old_new_version/modules/review_request/pages/request_review.dart';
+import 'package:sweaden_old_new_version/modules/upload_inspections/widgets/text_rich_widget.dart';
 import 'package:sweaden_old_new_version/shared/helpers/helper.dart';
 import 'package:sweaden_old_new_version/shared/models/auth_response.dart';
 import 'package:sweaden_old_new_version/shared/models/review_request_data_response.dart';
@@ -31,7 +36,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   String? myName;
   DateTime? date;
-
+  bool isLowStorage = false;
   AuthResponse? usuario;
   late FunctionalProvider fp;
   Position? position;
@@ -48,16 +53,87 @@ class _HomePageState extends State<HomePage> {
     _getListCreatingRequests();
     fp = Provider.of<FunctionalProvider>(context, listen: false);
     //_processBackground();
+    _showAlertLowStorage();
     _getMyName();
     _getUserStorage();
     // streamStatusPendingMedia();
     // if(fp.activeBackground){
-       Helper.startBackgroundService();
-    // }
+    Helper.startBackgroundService();
 
+    // }
+    WidgetsBinding.instance.addPostFrameCallback(
+      (timeStamp) {
+        _spaceInfo();
+      },
+    );
     // log(ReviewRequestPage.listInspectionFinishedOffline.length.toString());
 
     super.initState();
+  }
+
+  /// Storage capacity
+  /// Block app: 200 mb
+  /// alert 500 hasta 201
+
+  _spaceInfo() async {
+     double freeSpace = ((await FlutterStorageInfo.storageFreeSpace/(1024 * 1024 * 1024))*1024).roundToDouble();
+  
+    if (freeSpace < 200) {
+      showModalBottomSheet(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        isDismissible: false,
+        // isScrollControlled: true,
+        enableDrag: false,
+        context: context,
+        builder: (context) => PopScope(
+          onPopInvokedWithResult: (didPop, result) {},
+          canPop: false,
+          child: SizedBox(
+            // height: MediaQuery.of(context).size.height * 0.9,
+            // width:  MediaQuery.of(context).size.width,
+            // decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Container(
+                decoration: BoxDecoration(
+                    border: Border.all(color: Colors.black, width: 2),
+                    borderRadius: BorderRadius.circular(20)),
+                child: Padding(
+                  padding: EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Icon(Icons.sd_storage_rounded,
+                          size: 100, color: Colors.red),
+                      SizedBox(height: 20),
+                      Text(
+                        "¡Espacio insuficiente!",
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.red,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 10),
+                      Text(
+                        "Tu dispositivo ha alcanzado la capacidad máxima de almacenamiento.\n\n"
+                        "Libera al menos 1 GB para que la aplicación funcione correctamente.",
+                        style: TextStyle(fontSize: 16, color: Colors.black87),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
   }
 
   _getListCreatingRequests() async {
@@ -129,6 +205,14 @@ class _HomePageState extends State<HomePage> {
     final userData = await UserDataStorage().getUserData();
     myName = userData!.informacion.nombre;
     date = userData.expiraToken;
+    setState(() {});
+  }
+
+  _showAlertLowStorage() async {
+    double freeSpace = ((await FlutterStorageInfo.storageFreeSpace/(1024 * 1024 * 1024))*1024).roundToDouble();
+  
+     Logger().w('Storage: $freeSpace');
+    isLowStorage = (freeSpace >= 500 && freeSpace <= 200);
     setState(() {});
   }
 
@@ -229,53 +313,58 @@ class _HomePageState extends State<HomePage> {
                           fp.setOffline(true);
                         }
                       },
-                      icon:
-                          offline
-                              ? const Icon(Icons.wifi_off)
-                              : const Icon(Icons.wifi),
+                      icon: offline
+                          ? const Icon(Icons.wifi_off)
+                          : const Icon(Icons.wifi),
                       label: Text(offline ? 'Offline' : 'Online'),
                     ),
                   ],
                 ),
               ],
             ),
-            body: Column(
-              children: [
-                Container(
-                  height: 5,
-                  width: double.infinity,
-                  color: AppConfig.appThemeConfig.primaryColor,
+            body: SingleChildScrollView(
+              child: SizedBox(
+                height: size.height * 0.8,
+                child: Column(
+                  children: [
+                    Container(
+                      height: 5,
+                      width: double.infinity,
+                      color: AppConfig.appThemeConfig.primaryColor,
+                    ),
+                    // const SizedBox(height: 20),
+                    // Padding(
+                    //   padding: const EdgeInsets.all(8.0),
+                    //   child: Container(
+                    //     alignment: AlignmentGeometry.lerp(Alignment.center, Alignment.centerRight, 0.5),
+                    //     height: 80,
+                    //     decoration: BoxDecoration(
+                    //         border: Border.all(color: Colors.red, width:1),
+                    //     ),
+                    //     child: Padding(
+                    //       padding: const EdgeInsets.all(8.0),
+                    //       child: Text(
+                    //         '$myName ${Helper.calculateTimeRemaining(date: usuario!.expiraToken.toString())} para que tu sesión expire.',
+                    //         style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
+                    if (!isLowStorage) LowStorageWidget(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 15),
+                      margin: const EdgeInsets.only(top: 20),
+                      child: const Text(
+                        'Por favor, selecciona una de las tareas que deseas realizar hoy.',
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    // GridView.count(crossAxisCount: 2)
+                    const SizedBox(height: 20),
+                    if (usuario != null) TaskGrid(usuario: usuario!),
+                  ],
                 ),
-                // const SizedBox(height: 20),
-                // Padding(
-                //   padding: const EdgeInsets.all(8.0),
-                //   child: Container(
-                //     alignment: AlignmentGeometry.lerp(Alignment.center, Alignment.centerRight, 0.5),
-                //     height: 80,
-                //     decoration: BoxDecoration(
-                //         border: Border.all(color: Colors.red, width:1),
-                //     ),
-                //     child: Padding(
-                //       padding: const EdgeInsets.all(8.0),
-                //       child: Text(
-                //         '$myName ${Helper.calculateTimeRemaining(date: usuario!.expiraToken.toString())} para que tu sesión expire.',
-                //         style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-                //       ),
-                //     ),
-                //   ),
-                // ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  margin: const EdgeInsets.only(top: 40),
-                  child: const Text(
-                    'Por favor, selecciona una de las tareas que deseas realizar hoy.',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-                  ),
-                ),
-                // GridView.count(crossAxisCount: 2)
-                const SizedBox(height: 20),
-                if (usuario != null) TaskGrid(usuario: usuario!),
-              ],
+              ),
             ),
             bottomNavigationBar: const BottomInfo(),
           ),
