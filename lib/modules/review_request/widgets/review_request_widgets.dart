@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:animate_do/animate_do.dart';
 import 'package:camera/camera.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:sweaden_old_new_version/envs/generic/app_theme_config.dart';
 import 'package:sweaden_old_new_version/modules/offline_configuration/pages/offline_configuration_page.dart';
 import 'package:sweaden_old_new_version/modules/review_request/pages/request_review.dart';
 import 'package:sweaden_old_new_version/modules/review_request/services/plate_observation_service.dart';

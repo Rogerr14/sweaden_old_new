@@ -9,7 +9,9 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 // import 'package:flutter_timer_countdown/flutter_timer_countdown.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:keep_screen_on/keep_screen_on.dart';
 import 'package:sweaden_old_new_version/envs/app_config.dart';
+import 'package:sweaden_old_new_version/envs/generic/app_theme_config.dart';
 import 'package:sweaden_old_new_version/modules/review_request/widgets/media%20form/providers/media_form_provider.dart';
 import 'package:sweaden_old_new_version/shared/providers/functional_provider.dart';
 import 'package:sweaden_old_new_version/shared/secured_storage/continue_inspection_data_storage.dart';
@@ -72,7 +74,11 @@ class _TakePicVideoState extends State<TakePicVideo>
   void initState() {
     // if(Platform.isAndroid){
     _getMediaStorage();
-    // }
+    // Helper.snackBar(
+    //     context: context,
+    //     message: 'La duración máxima del video es ${widget.durationVideo}',
+    //     colorSnackBar: AppThemeConfig().primaryColor);
+    // // }
     super.initState();
   }
 
@@ -890,133 +896,144 @@ class _TakePicVideoState extends State<TakePicVideo>
       elevation: 10,
       builder: (context) => SizedBox(
         height: 150,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
+        child: Column(
           children: [
-            //? GRABAR VIDEO
-            InkWell(
-              onTap: () async {
-                // mfp.formCompleted = false;
-
-                // Helper.navigationFadeIn(context, Prueba(), 200);
-                await _verifyCache(idArchiveType, 'video');
-                Navigator.pop(context);
-                mfp.setReverse = true;
-
-                _recordVideo(idArchiveType, description, generic.Camera.widget);
-              },
-              child: Ink(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: 80,
-                      child: Image(
-                        image: ResizeImage(
-                            AssetImage(
-                                AppConfig.appThemeConfig.recordVideoPath),
-                            height: 240,
-                            width: 240),
-                        color: AppConfig.appThemeConfig.secondaryColor,
-                      ),
-                    ),
-                    const SizedBox(
-                      height: 10,
-                    ),
-                    Text(
-                      'Grabar video',
-                      style: TextStyle(
-                          color: AppConfig.appThemeConfig.secondaryColor,
-                          fontWeight: FontWeight.w400),
-                    ),
-                  ],
-                ),
-              ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Text(
+                  'Duración máxima del video: ${(widget.durationVideo / 60).truncate()} minutos'),
             ),
-            if (choosenImageVideo != null)
-              InkWell(
-                onTap: () {
-                  final fp =
-                      Provider.of<FunctionalProvider>(context, listen: false);
-                  Navigator.pop(context);
-                  Helper.logger
-                      .w('este es el path: ${choosenImageVideo!.path}');
-                  final path = choosenImageVideo!.path;
-                  // print(path);
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                //? GRABAR VIDEO
+                InkWell(
+                  onTap: () async {
+                    // mfp.formCompleted = false;
 
-                  (choosenImageVideo != null)
-                      ? fp.showAlert(content: AlertShowVideo(videoPath: path))
-                      : const CircularProgressIndicator();
-                },
-                child: Ink(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: 80,
-                        child: Image(
-                          image: ResizeImage(
-                              AssetImage(
-                                  AppConfig.appThemeConfig.uploadVideoPath),
-                              height: 240,
-                              width: 240),
-                          color: Colors.green[800],
+                    // Helper.navigationFadeIn(context, Prueba(), 200);
+                    await _verifyCache(idArchiveType, 'video');
+                    Navigator.pop(context);
+                    mfp.setReverse = true;
+
+                    _recordVideo(
+                        idArchiveType, description, generic.Camera.widget);
+                  },
+                  child: Ink(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 80,
+                          child: Image(
+                            image: ResizeImage(
+                                AssetImage(
+                                    AppConfig.appThemeConfig.recordVideoPath),
+                                height: 240,
+                                width: 240),
+                            color: AppConfig.appThemeConfig.secondaryColor,
+                          ),
                         ),
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Text(
-                        'Ver video cargado',
-                        style: TextStyle(
-                            color: Colors.green[800],
-                            fontWeight: FontWeight.w400),
-                      )
-                    ],
+                        const SizedBox(
+                          height: 10,
+                        ),
+                        Text(
+                          'Grabar video',
+                          style: TextStyle(
+                              color: AppConfig.appThemeConfig.secondaryColor,
+                              fontWeight: FontWeight.w400),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            //! CUANDO SE NECESITE QUE LOS VIDEOS SE PUEDAN SELECCIONAR DESDE GALERIA
-            // if (AppConfig.appEnv.gallerysVideoEnabled)
-            //   InkWell(
-            //     onTap: () async {
-            //       Navigator.pop(context);
-            //       final ImagePicker _picker = ImagePicker();
-            //       final XFile? video =
-            //           await _picker.pickVideo(source: ImageSource.gallery);
-            //       if (video != null) {
-            //         choosenImageVideo = video;
-            //         vpController = VideoPlayerController.file(
-            //             File(choosenImageVideo!.path))
-            //           ..initialize();
-            //       }
-            //       setState(() {});
-            //     },
-            //     child: Ink(
-            //       child: Column(
-            //         mainAxisAlignment: MainAxisAlignment.center,
-            //         children: [
-            //           SizedBox(
-            //             width: 80,
-            //             child: Image(
-            //               image: AssetImage(
-            //                   AppConfig.appThemeConfig.uploadVideoPath),
-            //               color: AppConfig.appThemeConfig.secondaryColor,
-            //             ),
-            //           ),
-            //           const SizedBox(
-            //             height: 10,
-            //           ),
-            //           Text(
-            //             'Seleccionar un video',
-            //             style: TextStyle(
-            //                 color: AppConfig.appThemeConfig.secondaryColor,
-            //                 fontWeight: FontWeight.w400),
-            //           )
-            //         ],
-            //       ),
-            //     ),
-            //   ),
+                if (choosenImageVideo != null)
+                  InkWell(
+                    onTap: () {
+                      final fp = Provider.of<FunctionalProvider>(context,
+                          listen: false);
+                      Navigator.pop(context);
+                      Helper.logger
+                          .w('este es el path: ${choosenImageVideo!.path}');
+                      final path = choosenImageVideo!.path;
+                      // print(path);
+
+                      (choosenImageVideo != null)
+                          ? fp.showAlert(
+                              content: AlertShowVideo(videoPath: path))
+                          : const CircularProgressIndicator();
+                    },
+                    child: Ink(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 80,
+                            child: Image(
+                              image: ResizeImage(
+                                  AssetImage(
+                                      AppConfig.appThemeConfig.uploadVideoPath),
+                                  height: 240,
+                                  width: 240),
+                              color: Colors.green[800],
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 10,
+                          ),
+                          Text(
+                            'Ver video cargado',
+                            style: TextStyle(
+                                color: Colors.green[800],
+                                fontWeight: FontWeight.w400),
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+                //! CUANDO SE NECESITE QUE LOS VIDEOS SE PUEDAN SELECCIONAR DESDE GALERIA
+                // if (AppConfig.appEnv.gallerysVideoEnabled)
+                //   InkWell(
+                //     onTap: () async {
+                //       Navigator.pop(context);
+                //       final ImagePicker _picker = ImagePicker();
+                //       final XFile? video =
+                //           await _picker.pickVideo(source: ImageSource.gallery);
+                //       if (video != null) {
+                //         choosenImageVideo = video;
+                //         vpController = VideoPlayerController.file(
+                //             File(choosenImageVideo!.path))
+                //           ..initialize();
+                //       }
+                //       setState(() {});
+                //     },
+                //     child: Ink(
+                //       child: Column(
+                //         mainAxisAlignment: MainAxisAlignment.center,
+                //         children: [
+                //           SizedBox(
+                //             width: 80,
+                //             child: Image(
+                //               image: AssetImage(
+                //                   AppConfig.appThemeConfig.uploadVideoPath),
+                //               color: AppConfig.appThemeConfig.secondaryColor,
+                //             ),
+                //           ),
+                //           const SizedBox(
+                //             height: 10,
+                //           ),
+                //           Text(
+                //             'Seleccionar un video',
+                //             style: TextStyle(
+                //                 color: AppConfig.appThemeConfig.secondaryColor,
+                //                 fontWeight: FontWeight.w400),
+                //           )
+                //         ],
+                //       ),
+                //     ),
+                //   ),
+              ],
+            ),
           ],
         ),
       ),
@@ -1039,7 +1056,24 @@ class _TakePicVideoState extends State<TakePicVideo>
           ));
 
       if (choosenVideo != null) {
-        await _videoGeneralProcess(XFile(choosenVideo), idArchiveType);
+        final fp = Provider.of<FunctionalProvider>(context, listen: false);
+        final xFileVide = XFile(choosenVideo);
+        final video = File(xFileVide.path);
+        Helper.logger.w(video.path);
+        final _controller = VideoPlayerController.file(video);
+        await _controller.initialize();
+        String durationFormatted =
+            '${_controller.value.duration.inMinutes.toString().padLeft(2, '0')}:${(_controller.value.duration.inSeconds % 60).toString().padLeft(2, '0')}';
+        fp.showAlert(
+          summoner: 'DurationVideo',
+            content: AlertSuccess(
+          message: 'Duración del video $durationFormatted',
+          messageButton: 'Aceptar',
+          onPress: () async {
+            fp.dismissAlert();
+            await _videoGeneralProcess(XFile(choosenVideo), idArchiveType);
+          },
+        ));
       }
     } catch (e, s) {
       FirebaseCrashlytics.instance
@@ -1068,6 +1102,7 @@ class _TakePicVideoState extends State<TakePicVideo>
       // await Future.delayed(const Duration(milliseconds: 1000));
 
       final videoCompressed = await _compressVideo(choosenImageVideo!);
+
       if (videoCompressed != null) {
         Helper.logger.e('entra en compresion');
         choosenImageVideo = XFile(videoCompressed.path);
@@ -1105,7 +1140,6 @@ class _TakePicVideoState extends State<TakePicVideo>
       }
       // await Helper.startBackgroundService();
     } catch (e, s) {
-      
       FirebaseCrashlytics.instance
           .recordError(e, s, reason: 'Error in video general process');
     }
@@ -1561,7 +1595,7 @@ class CameraPage extends StatefulWidget {
   State<CameraPage> createState() => _CameraPageState();
 }
 
-class _CameraPageState extends State<CameraPage> {
+class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   static const int _totalTime = 0; // Total time in seconds (2 minutes)
   int _remainingTime = _totalTime;
   Timer? _timer;
@@ -1575,6 +1609,7 @@ class _CameraPageState extends State<CameraPage> {
   void initState() {
     // Navigator.pop(context);
     _initCamera();
+    WidgetsBinding.instance.addObserver(this);
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       BackButtonInterceptor.add(myInterceptor,
@@ -1601,7 +1636,31 @@ class _CameraPageState extends State<CameraPage> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) async {
+    if (state == AppLifecycleState.paused) {
+      // App is in the background
+      try {
+        final file = await _cameraController.stopVideoRecording();
+        _timer?.cancel();
+        _remainingTime = 0;
+        setState(() => _isRecording = false);
+        final route = MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => VideoPage(
+            filePath: file.path,
+          ),
+        );
+        await Navigator.push(context, route);
+      } catch (e, s) {
+        FirebaseCrashlytics.instance
+            .recordError(e, s, reason: 'Error in change lifecyle video record');
+      }
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     if (mounted) {
       BackButtonInterceptor.removeByName('camera');
       _cameraController.dispose();
@@ -1630,6 +1689,7 @@ class _CameraPageState extends State<CameraPage> {
       if (mounted) {
         final file = await _cameraController.stopVideoRecording();
         _timer!.cancel();
+        await KeepScreenOn.turnOff();
         _remainingTime = 0;
         setState(() => _isRecording = false);
         final route = MaterialPageRoute(
@@ -1645,12 +1705,14 @@ class _CameraPageState extends State<CameraPage> {
       await _cameraController.prepareForVideoRecording();
       startTimer();
       setState(() => _isRecording = true);
+      await KeepScreenOn.turnOn();
       await _cameraController.startVideoRecording();
       await Future.delayed(Duration(seconds: widget.durationVideo));
       Helper.logger.w('hace esto');
       if (mounted) {
         final file = await _cameraController.stopVideoRecording();
         _timer!.cancel();
+        await KeepScreenOn.turnOff();
         _remainingTime = 0;
         setState(() => _isRecording = false);
         final route = MaterialPageRoute(
